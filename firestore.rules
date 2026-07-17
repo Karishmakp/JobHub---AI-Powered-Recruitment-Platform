@@ -1,0 +1,43 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Positions are readable by any signed-in user. All writes happen via the
+    // seed script / Admin SDK, never directly from the client.
+    match /positions/{positionId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // Applications are created/updated exclusively through the Cloud Function
+    // API (which uses the Admin SDK and bypasses these rules). Direct client
+    // reads are still scoped so a user can only ever see their own documents,
+    // and admins can see everything, as defense in depth.
+    match /applications/{applicationId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Each user can read their own role document; only the Admin SDK
+    // (Cloud Functions) can write it.
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if false;
+    }
+  }
+}

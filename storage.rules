@@ -1,0 +1,13 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Resumes are written exclusively by the Cloud Function API (Admin SDK,
+    // which bypasses these rules). Direct client access is disabled; the
+    // download URL returned by the API already embeds a access token.
+    match /resumes/{userId}/{fileName} {
+      allow read: if false;
+      allow write: if false;
+    }
+  }
+}
