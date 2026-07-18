@@ -4,3 +4,9 @@ lib/
 .env
 serviceAccountKey.json
 coverage/
+
+
+.secret.local
+
+dist
+functions/node_modules

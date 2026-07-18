@@ -14,7 +14,7 @@ import {
   Cell,
   Legend,
 } from 'recharts'
-import { Users, TrendingUp, Clock } from 'lucide-react'
+import { Users, TrendingUp, Clock, Sparkles } from 'lucide-react'
 import Card from '../../components/Card'
 import { fetchAllApplications } from '../../data/store'
 import { Application } from '../../types'
@@ -67,11 +67,19 @@ export default function AdminDashboard() {
     weekAgo.setDate(now.getDate() - 7)
     const thisWeek = apps.filter((a) => new Date(a.appliedOn) >= weekAgo).length
     const pending = apps.filter((a) => a.status === 'Pending' || a.status === 'Under Review').length
+    const analyzed = apps.filter((a) => a.aiMatch && typeof a.aiMatch.score === 'number')
+    const shortlisted = apps.filter((a) => a.status === 'Shortlisted').length
+    const interview = analyzed.filter((a) => a.aiMatch?.recommendation === 'interview').length
+    const averageMatchScore = analyzed.length ? Math.round(analyzed.reduce((total, a) => total + a.aiMatch!.score, 0) / analyzed.length) : null
     return {
       total: apps.length,
       thisWeek,
       pending,
       pendingPct: apps.length ? Math.round((pending / apps.length) * 100) : 0,
+      shortlisted,
+      interview,
+      analyzed: analyzed.length,
+      averageMatchScore,
     }
   }, [apps])
 
@@ -122,6 +130,16 @@ export default function AdminDashboard() {
           hint={`${stats.pendingPct}% of total`}
         />
       </div>
+
+      <Card title="AI Hiring Copilot" subtitle="Decision support from analyzed, job-related qualifications">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <InsightMetric label="Shortlisted" value={stats.shortlisted} tone="emerald" />
+          <InsightMetric label="Interview recommended" value={stats.interview} tone="blue" />
+          <InsightMetric label="Analyzed" value={`${stats.analyzed}/${stats.total}`} tone="violet" />
+          <InsightMetric label="Average match" value={stats.averageMatchScore === null ? '—' : `${stats.averageMatchScore}%`} tone="amber" />
+        </div>
+        <div className="mt-4 flex items-start gap-2 rounded-xl bg-gray-50 p-3 text-xs leading-5 text-gray-500"><Sparkles size={15} className="mt-0.5 shrink-0 text-violet-500" />Candidate skills are not captured as a structured field in this application flow, so no top-skills ranking is shown.</div>
+      </Card>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title="Applications by Position" subtitle="All-time totals">
@@ -269,4 +287,9 @@ export default function AdminDashboard() {
       </div>
     </div>
   )
+}
+
+function InsightMetric({ label, value, tone }: { label: string; value: string | number; tone: 'emerald' | 'blue' | 'violet' | 'amber' }) {
+  const tones = { emerald: 'bg-emerald-50 text-emerald-700', blue: 'bg-blue-50 text-blue-700', violet: 'bg-violet-50 text-violet-700', amber: 'bg-amber-50 text-amber-700' }
+  return <div className={`rounded-xl p-3 ${tones[tone]}`}><p className="text-xl font-extrabold">{value}</p><p className="mt-1 text-xs font-semibold">{label}</p></div>
 }

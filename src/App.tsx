@@ -11,6 +11,8 @@ import AdminApplications from './pages/admin/Applications'
 import OpenPositions from './pages/user/OpenPositions'
 import ApplicationForm from './pages/user/ApplicationForm'
 import AppliedPositions from './pages/user/AppliedPositions'
+import AddPosition from './pages/admin/AddPosition'
+import ManagePositions from './pages/admin/ManagePositions'
 
 export default function App() {
   return (
@@ -30,6 +32,8 @@ export default function App() {
           >
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/applications" element={<AdminApplications />} />
+            <Route path="/admin/add-position" element={<AddPosition />} />
+            <Route path="/admin/positions" element={<ManagePositions />}/>
           </Route>
 
           <Route
@@ -43,6 +47,8 @@ export default function App() {
             <Route path="/apply/:positionId" element={<ApplicationForm />} />
             <Route path="/applied" element={<AppliedPositions />} />
           </Route>
+
+          
 
           <Route path="/" element={<Navigate to="/redirect" replace />} />
           <Route path="*" element={<Navigate to="/redirect" replace />} />

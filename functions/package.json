@@ -9,12 +9,13 @@
   "scripts": {
     "build": "tsc",
     "build:watch": "tsc --watch",
+    "start": "node lib/server.js",
     "serve": "npm run build && firebase emulators:start --only functions,firestore,storage,auth",
     "shell": "npm run build && firebase functions:shell",
-    "start": "npm run shell",
     "deploy": "npm run build && firebase deploy --only functions",
     "logs": "firebase functions:log",
     "seed": "ts-node seed/seedPositions.ts",
+    "seed:demo": "ts-node seed/seedDemoApplications.ts",
     "seed:admin": "ts-node seed/seedAdmin.ts",
     "test": "jest",
     "test:watch": "jest --watch"
@@ -22,6 +23,7 @@
   "dependencies": {
     "busboy": "^1.6.0",
     "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
     "express": "^4.21.0",
     "firebase-admin": "^12.6.0",
     "firebase-functions": "^5.1.1",

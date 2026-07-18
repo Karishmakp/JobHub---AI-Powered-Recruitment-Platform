@@ -41,8 +41,6 @@ async function handleResponse<T>(res: Response): Promise<T> {
 }
 
 
-
-
 // =====================
 // POSITIONS
 // =====================
@@ -57,32 +55,20 @@ export async function fetchPositions(): Promise<Position[]> {
     `${API_BASE_URL}/positions`,
     {
       method:"GET",
-      headers,
+      headers
     }
   );
 
 
-  const data = await handleResponse<{
-    positions?: Position[]
-  }>(res);
+  const data =
+    await handleResponse<{
+      positions?: Position[]
+    }>(res);
 
 
-
-  if (!data.positions) {
-    console.error(
-      "API did not return positions:",
-      data
-    );
-
-    return [];
-  }
-
-
-
-  return data.positions;
+  return data.positions ?? [];
 
 }
-
 
 
 
@@ -92,18 +78,20 @@ export async function fetchPositionById(
 ):Promise<Position | undefined>{
 
 
-  const headers = await authHeaders();
+  const headers =
+    await authHeaders();
 
 
-  const res = await fetch(
-    `${API_BASE_URL}/positions/${id}`,
-    {
-      headers
-    }
-  );
+  const res =
+    await fetch(
+      `${API_BASE_URL}/positions/${id}`,
+      {
+        headers
+      }
+    );
 
 
-  if(res.status===404){
+  if(res.status === 404){
     return undefined;
   }
 
@@ -114,7 +102,6 @@ export async function fetchPositionById(
     }>(res);
 
 
-
   return data.position;
 
 }
@@ -122,6 +109,42 @@ export async function fetchPositionById(
 
 
 
+export async function createPosition(
+  input: Omit<Position,"id">
+):Promise<Position>{
+
+
+  const headers =
+    await authHeaders();
+
+
+
+  const res =
+    await fetch(
+      `${API_BASE_URL}/positions`,
+      {
+        method:"POST",
+
+        headers:{
+          ...headers,
+          "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify(input)
+
+      }
+    );
+
+
+  const data =
+    await handleResponse<{
+      position:Position
+    }>(res);
+
+
+  return data.position;
+
+}
 
 
 // =====================
@@ -296,21 +319,20 @@ export async function submitApplication(
 
 
 
-  const res =
-    await fetch(
-      `${API_BASE_URL}/applications`,
-      {
-        method:"POST",
+ const res =
+  await fetch(
+    `${API_BASE_URL}/applications`,
+    {
+      method: "POST",
 
-        headers:{
-          Authorization:
-          String(headers["Authorization"])
-        },
+      headers: {
+        Authorization: (await authHeaders()).Authorization,
+        Accept: "application/json",
+      },
 
-        body:formData
-      }
-    );
-
+      body: formData,
+    }
+  );
 
 
   const data =
@@ -365,6 +387,16 @@ export async function updateApplicationStatus(
 
  await handleResponse(res);
 
+}
+
+export async function analyzeApplication(id: string): Promise<Application> {
+  const headers = await authHeaders()
+  const res = await fetch(`${API_BASE_URL}/applications/${id}/analyze`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+  })
+  const data = await handleResponse<{ application: Application }>(res)
+  return data.application
 }
 
 // =====================

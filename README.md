@@ -1,143 +1,426 @@
-# TalentHub — Job Application Portal (Fully Integrated)
+# TalentHub — AI Powered Job Application Portal
 
-React + TypeScript frontend, wired to a real Node.js/TypeScript Cloud Functions backend, using **your Firebase project (`jobportal-c2785`)** for Authentication, Firestore, and Storage. No more demo/mock data — login, signup, positions, applications, resume upload, and the admin dashboard all hit the real backend.
+TalentHub is a full-stack AI-powered recruitment platform that simplifies the hiring process for both candidates and recruiters.
 
-## 1. Where to put this
+The platform allows candidates to discover open positions, apply with their resumes, and use an AI voice assistant to complete application forms. Recruiters/admins get a complete dashboard to manage job openings, review applications, update candidate status, and analyze candidate profiles using AI-powered insights.
 
-Unzip it anywhere on your machine, e.g.:
+
+
+# 🎯 Problem Statement
+
+Traditional hiring processes are often time-consuming:
+
+* Candidates spend a lot of time filling lengthy application forms.
+* Recruiters manually review hundreds of applications.
+* Finding suitable candidates requires significant effort.
+
+TalentHub solves this by combining a modern job portal experience with AI assistance to automate candidate interaction and provide recruitment insights.
+
+---
+
+# ✨ Key Features
+
+## 👨‍💻 Candidate Features
+
+### Authentication
+
+* Firebase Authentication
+* Email/password login
+* Google authentication
+* Role-based access control
+
+### Job Discovery
+
+* View available positions
+* Search and explore job openings
+* View complete job descriptions
+
+### Smart Application Process
+
+Candidates can:
+
+* Fill application forms
+* Upload resumes
+* Track applied positions
+* Check application status
+
+### AI Voice Application Assistant 🎙️
+
+TalentHub includes an AI-powered voice assistant that helps candidates complete their application.
+
+The assistant can:
+
+* Understand candidate voice input
+* Extract required information automatically
+* Fill application fields
+* Guide candidates through missing information
+
+This improves accessibility and reduces the effort required to complete long forms.
+
+---
+
+# 🧑‍💼 Admin Features
+
+## Admin Dashboard
+
+Recruiters can:
+
+* View hiring statistics
+* Monitor applications
+* Analyze candidate pipeline
+* Track application status
+
+Dashboard includes:
+
+* Total applications
+* Weekly application trends
+* Position-wise applications
+* Candidate experience distribution
+* Status breakdown
+* Location insights
+* Salary expectation analysis
+
+---
+
+## Position Management
+
+Admins can:
+
+* Create new job positions
+* View all created positions
+* Delete outdated positions
+* Manage job details
+
+Each position is stored dynamically in Firestore.
+
+---
+
+## AI Candidate Analysis 🤖
+
+TalentHub uses AI to analyze applications and provide recruitment assistance.
+
+AI analysis includes:
+
+* Candidate-job match score
+
+* Recommendation:
+
+  * Shortlist
+  * Interview
+  * Hold
+  * Reject
+
+* Candidate strengths
+
+* Skill gaps
+
+* Interview question suggestions
+
+* Reasoning behind recommendations
+
+AI is used as a decision-support tool to help recruiters review applications faster.
+
+---
+
+# 🏗️ System Architecture
 
 ```
-~/projects/talenthub/
+                Candidate
+                    |
+                    |
+              React Frontend
+                    |
+                    |
+             Node.js API Backend
+                    |
+        ----------------------------
+        |             |            |
+   Firebase Auth   Firestore   Storage
+                                  |
+                              Resume Files
+
+
+                    |
+                  AI APIs
+          (Voice Assistant + Resume Analysis)
 ```
 
-Inside you'll find two things that get run separately:
+---
+
+# 🛠️ Tech Stack
+
+## Frontend
+
+* React
+* TypeScript
+* Vite
+* Tailwind CSS
+* React Router
+* Recharts
+* Firebase Authentication SDK
+
+---
+
+## Backend
+
+* Node.js
+* Express.js
+* TypeScript
+* Firebase Admin SDK
+
+---
+
+## Database & Storage
+
+* Firebase Firestore
+* Firebase Storage
+* Firebase Authentication
+
+---
+
+## AI Technologies
+
+AI is integrated into two major areas:
+
+### 1. AI Voice Assistant
+
+Used for:
+
+* Voice-to-form interaction
+* Extracting candidate information
+* Guiding users during application completion
+
+### 2. AI Candidate Analysis
+
+Used for:
+
+* Resume/application analysis
+* Candidate matching
+* Hiring recommendations
+* Interview preparation assistance
+
+---
+
+# 📂 Project Structure
 
 ```
-talenthub/
-  src/                 ← React frontend (Vite)
-  functions/           ← Node.js Cloud Functions backend
-  firebase.json, .firebaserc, firestore.rules, storage.rules
-  .env                 ← your real Firebase project config (already filled in)
+TalentHub/
+
+│
+├── src/
+│   ├── pages/
+│   ├── components/
+│   ├── context/
+│   ├── data/
+│   └── utils/
+│
+├── functions/
+│   ├── src/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   └── middleware/
+│
+├── firebase.json
+├── firestore.rules
+└── storage.rules
 ```
 
-## 2. One-time setup
+---
 
-You said you already have a Firebase project — good, `.env` and `.firebaserc` are already pointed at `jobportal-c2785`. Just confirm in the [Firebase Console](https://console.firebase.google.com/project/jobportal-c2785):
+# ⚙️ Local Setup
 
-1. **Authentication → Sign-in method** → enable **Email/Password** and **Google**. (Microsoft requires adding a custom OIDC provider — skip it for now if you haven't configured it; the Google + email/password flow will work immediately.)
-2. **Firestore Database** → created (any mode; our rules lock it down).
-3. **Storage** → created.
-4. Install the Firebase CLI once, globally, if you don't have it:
-   ```bash
-   npm install -g firebase-tools
-   firebase login
-   ```
-
-## 3. Install dependencies
-
-Two separate `node_modules` — one for the frontend, one for the backend:
+## 1. Clone Repository
 
 ```bash
+git clone <repository-url>
+
 cd talenthub
-npm install
-
-cd functions
-npm install
-cd ..
 ```
 
-## 4. Seed the 7 job positions into Firestore
+---
 
-1. Firebase Console → ⚙️ **Project Settings → Service Accounts → Generate new private key**. Save the downloaded JSON as:
-   ```
-   talenthub/functions/seed/serviceAccountKey.json
-   ```
-   (already git-ignored, safe to keep locally)
-2. Run:
-   ```bash
-   cd functions
-   npm run seed
-   ```
-   You should see `Seeded 7 positions into Firestore.` — check the Firestore console to confirm.
+# Frontend Setup
 
-## 5. Run the backend (Cloud Functions emulator)
+Install dependencies:
 
 ```bash
-cd functions
-npm run build
-firebase emulators:start --only functions,firestore,storage,auth
+npm install
 ```
 
-Leave this running. It prints the emulator API URL — it should match what's already in `.env`:
+Create `.env`:
+
 ```
-VITE_API_BASE_URL=http://127.0.0.1:5001/jobportal-c2785/us-central1/api
+VITE_API_BASE_URL=<backend-url>
 ```
-If your project ID or region differs, update that line in `.env` to match.
 
-> **Note on emulators vs. real Firebase:** the emulator suite runs Firestore/Storage/Auth *locally* — it does not touch your live Firebase project's data. This is the fastest way to develop and test. When you're ready to go live, see step 7.
-
-## 6. Run the frontend
-
-In a **second terminal**, from the project root:
+Run frontend:
 
 ```bash
 npm run dev
 ```
 
-Open the printed URL (usually `http://localhost:5173`).
+Frontend runs on:
 
-## 7. Try it end-to-end
+```
+http://localhost:5173
+```
 
-- **Sign up** with a real email + password (or click Google). This creates a real Firebase Auth user, and the `onAuthUserCreated` Cloud Function automatically creates their `users/{uid}` Firestore doc with `role: "user"`.
-- You'll land on **Open Positions** — these come live from Firestore via `GET /positions`.
-- Click **Apply Now**, fill the form, upload a real PDF/DOC — this uploads to Firebase Storage and writes a real Firestore document via `POST /applications`.
-- Check **Applied Positions** — pulled live via `GET /applications/me`.
+---
 
-### Making yourself an Admin
+# Backend Setup
 
-The spec says to create the admin account directly rather than through a signup form:
-
-1. Sign up normally through the app (or Firebase Console → Authentication → Add user) with the email you want to be admin.
-2. Firebase Console → **Firestore Database → `users` collection → find that user's document (by uid)**.
-3. Change the `role` field from `"user"` to `"admin"`.
-4. Log out and log back in in the app — you'll land on the Admin Dashboard, with live charts and the full applications table (`GET /applications`, `PATCH /applications/:id/status`).
-
-## 8. Deploying for real (optional, once local testing looks good)
+Go to backend:
 
 ```bash
-# Backend
 cd functions
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Build:
+
+```bash
 npm run build
-firebase deploy --only functions,firestore:rules,firestore:indexes,storage:rules
+```
 
-# Frontend
-cd ..
+Start server:
+
+```bash
+npm start
+```
+
+Backend runs on:
+
+```
+http://localhost:8080
+```
+
+---
+
+# Firebase Configuration
+
+Required Firebase services:
+
+Enable:
+
+✅ Authentication
+✅ Firestore Database
+✅ Firebase Storage
+
+Authentication providers:
+
+* Email/password
+* Google
+
+---
+
+# Database Collections
+
+## Users
+
+```
+users
+ |
+ |-- uid
+      |
+      |-- firstName
+      |-- lastName
+      |-- email
+      |-- role
+```
+
+Roles:
+
+```
+admin
+user
+```
+
+## Positions
+
+```
+positions
+
+ |
+ |-- positionId
+
+      title
+      department
+      location
+      salaryRange
+      description
+      postedOn
+```
+
+## Applications
+
+```
+applications
+
+ |
+ |-- applicationId
+
+      candidate information
+      positionId
+      resumeUrl
+      status
+      aiMatch
+```
+
+---
+
+# Deployment
+
+## Frontend Deployment
+
+Can be deployed using:
+
+* Firebase Hosting
+* Vercel
+* Netlify
+
+Build:
+
+```bash
 npm run build
-firebase deploy --only hosting
 ```
 
-After deploying functions, update `.env`:
+---
+
+## Backend Deployment
+
+Backend can be deployed using:
+
+* Render
+* Firebase Cloud Functions
+
+Build:
+
+```bash
+npm run build
 ```
-VITE_API_BASE_URL=https://us-central1-jobportal-c2785.cloudfunctions.net/api
+
+Start command:
+
 ```
-then rebuild the frontend (`npm run build`) before deploying hosting, so the deployed site points at your live API instead of the emulator.
+npm start
+```
 
-## What's actually wired up now
+---
 
-| Feature | Before | Now |
-|---|---|---|
-| Login / Signup | Fake, any email worked | Real Firebase Authentication (email/password + Google) |
-| Role (admin/user) | Guessed from email string | Read from Firestore `users/{uid}.role`, set by a Cloud Function trigger on signup |
-| Session persistence | `sessionStorage` | Firebase Auth's own persistence |
-| Positions list | Hardcoded array | Live Firestore query via `GET /positions` |
-| Application submit | Saved to browser `localStorage` | Real `POST /applications` — validates input, uploads resume to Firebase Storage, writes to Firestore, blocks duplicates |
-| Applied Positions | Filtered local array | Live `GET /applications/me` |
-| Admin dashboard & table | Local mock data | Live `GET /applications`, status updates via `PATCH /applications/:id/status` |
-| Resume preview/download | Toast placeholder | Real Firebase Storage download URL |
+# 🔐 Security
 
-## Troubleshooting
+Implemented:
 
-- **"You must be signed in" errors right after signup:** the Cloud Function that creates your role doc runs asynchronously — the app already retries for ~2 seconds. If it still fails, make sure the emulators (or deployed functions) are actually running.
-- **CORS errors:** confirm the emulator/API is running and `VITE_API_BASE_URL` in `.env` matches its printed URL exactly (including the project ID and region).
-- **Stuck on "Loading…" after login:** open the emulator UI (usually `http://127.0.0.1:4000`) and check the Firestore `users` collection — if no document was created, check the Functions logs tab for errors from `onAuthUserCreated`.
-- **Google sign-in popup fails locally:** add `localhost` to Firebase Console → Authentication → Settings → Authorized domains (it's usually there by default).
+* Firebase authentication verification
+* Protected API routes
+* Role-based authorization
+* Firestore security rules
+* Secure resume storage
+
+---
+

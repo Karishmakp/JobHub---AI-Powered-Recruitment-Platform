@@ -11,6 +11,7 @@ import {
   uploadResume,
   DuplicateApplicationError,
   PositionNotFoundError,
+  reanalyzeApplication,
 } from '../services/applicationsService'
 import { ApplicationInput, ApplicationStatus } from '../types'
 
@@ -29,7 +30,14 @@ interface ParsedFile {
 // rawBody instead fixes it.
 function parseMultipart(req: AuthedRequest): Promise<{ fields: Record<string, string>; file?: ParsedFile }> {
   return new Promise((resolve, reject) => {
-    const bb = Busboy({ headers: req.headers, limits: { fileSize: MAX_FILE_SIZE } })
+    const bb = Busboy({
+  headers: {
+    "content-type": req.headers["content-type"] || "",
+  },
+  limits: {
+    fileSize: MAX_FILE_SIZE,
+  },
+})
     const fields: Record<string, string> = {}
     let file: ParsedFile | undefined
     let fileTooLarge = false
@@ -172,6 +180,19 @@ router.post('/', requireAuth, async (req: AuthedRequest, res: Response) => {
     if (err instanceof PositionNotFoundError) return res.status(404).json({ error: err.message })
     console.error('Failed to submit application', err)
     res.status(500).json({ error: 'Could not submit your application. Please try again.' })
+  }
+})
+
+// POST /applications/:id/analyze — admin-only best-effort AI re-analysis
+router.post('/:id/analyze', requireAuth, requireRole('admin'), async (req: AuthedRequest, res: Response) => {
+  try {
+    const application = await reanalyzeApplication(req.params.id)
+    res.json({ application })
+  } catch (err) {
+    if (err instanceof PositionNotFoundError) return res.status(404).json({ error: err.message })
+    if (err instanceof Error && err.message === 'Application not found.') return res.status(404).json({ error: err.message })
+    console.error('Failed to analyze application', err)
+    res.status(500).json({ error: 'Could not analyze application.' })
   }
 })
 

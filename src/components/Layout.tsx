@@ -1,6 +1,7 @@
 import React from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Briefcase, LayoutGrid, Users, FileText, ClipboardList, LogOut, ChevronRight } from 'lucide-react'
+import { Briefcase, LayoutGrid, Users, FileText, ClipboardList, LogOut, ChevronRight, PlusCircle } from 'lucide-react'
+import { List } from "lucide-react";
 import { useAuth } from '../context/AuthContext'
 import toast from 'react-hot-toast'
 
@@ -16,10 +17,31 @@ export default function Layout() {
 
   if (!user) return null
 
-  const adminNav: NavItem[] = [
-    { to: '/admin/dashboard', label: 'Dashboard', icon: <LayoutGrid size={18} /> },
-    { to: '/admin/applications', label: 'Applications', icon: <Users size={18} /> },
-  ]
+ const adminNav: NavItem[] = [
+  { 
+    to: '/admin/dashboard',
+    label: 'Dashboard',
+    icon: <LayoutGrid size={18} />
+  },
+
+  { 
+    to: '/admin/applications',
+    label: 'Applications',
+    icon: <Users size={18} />
+  },
+
+  { 
+    to: '/admin/add-position',
+    label: 'Add Position',
+    icon: <PlusCircle size={18} />
+  },
+
+  {
+ to:'/admin/positions',
+ label:'Manage Positions',
+ icon:<List size={18}/>
+}
+]
 
   const userNav: NavItem[] = [
     { to: '/positions', label: 'Open Positions', icon: <Briefcase size={18} /> },

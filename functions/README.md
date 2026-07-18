@@ -1,94 +1,597 @@
-# TalentHub — Cloud Functions Backend
+# TalentHub Backend — AI Recruitment Platform API
 
-Node.js + TypeScript backend deployed as Firebase Cloud Functions. Exposes a REST API (Express) backed by Firestore and Firebase Storage, plus an Auth trigger that provisions each new user's role document.
+TalentHub backend is a Node.js + TypeScript REST API that powers the AI-enabled recruitment platform.
 
-## What's included
+The backend handles:
 
-- **`api`** — an HTTPS Cloud Function running an Express app with:
-  - `GET /positions` — list open positions (any signed-in user)
-  - `GET /positions/:id` — fetch one position
-  - `GET /applications` — **admin only** — full applications pipeline
-  - `GET /applications/me` — the signed-in candidate's own applications
-  - `GET /applications/check/:positionId` — whether the candidate already applied
-  - `POST /applications` — submit a new application (`multipart/form-data`, field `resume` for the file)
-  - `PATCH /applications/:id/status` — **admin only** — update an application's status
-- **`onAuthUserCreated`** — Auth trigger that creates a `users/{uid}` Firestore doc with `role: "user"` whenever someone signs up. To make an account an admin, open that user's document in the Firestore console and change `role` to `"admin"` (per the assignment's "create a default Admin user account directly in Firebase Authentication" note).
-- **`onUserDocCreated`** — Firestore trigger safety net that defaults `role` to `"user"` if a doc is ever created without one.
-- Firestore/Storage security rules (`../firestore.rules`, `../storage.rules`) that lock down direct client access — all reads/writes happen through the Admin SDK inside these functions.
+* Authentication verification
+* User role management
+* Job position management
+* Candidate applications
+* Resume uploads
+* Application analysis
+* AI-powered hiring insights
+* Secure communication between frontend and Firebase services
 
-## Setup
+The backend is built using **Express.js** and deployed using **Firebase Cloud Functions**.
 
-1. Install dependencies:
-   ```bash
-   cd functions
-   npm install
-   ```
-2. Log in and select your Firebase project:
-   ```bash
-   npm install -g firebase-tools   # if you don't have the CLI yet
-   firebase login
-   ```
-   Then set your project ID in `../.firebaserc` (replace `YOUR_FIREBASE_PROJECT_ID`).
-3. Make sure these are enabled in the Firebase console for your project: **Authentication** (Email/Password, Google, Microsoft providers), **Firestore**, **Storage**.
+---
 
-## Seed the positions collection
+# 🚀 Backend Architecture
 
-The assignment says positions can be seeded directly, with no UI required:
+```
+                React Frontend
+                     |
+                     |
+              REST API (Express)
+                     |
+        --------------------------------
+        |              |               |
+ Firebase Auth    Firestore        Storage
+        |
+        |
+   User Roles
 
-1. Firebase Console → Project Settings → Service Accounts → **Generate new private key**. Save the downloaded file as `functions/seed/serviceAccountKey.json` (already git-ignored).
-2. Run:
-   ```bash
-   cd functions
-   npm run seed
-   ```
-   This writes the 7 positions from the spec into the `positions` collection.
 
-## Run locally (Firebase Emulators)
+                     |
+                  AI Services
+          (Voice Assistant + Analysis)
+```
+
+---
+
+# 🛠️ Tech Stack
+
+## Backend
+
+* Node.js
+* TypeScript
+* Express.js
+* Firebase Admin SDK
+* Firebase Cloud Functions
+
+## Database
+
+* Firebase Firestore
+
+Used for:
+
+* Users
+* Job positions
+* Applications
+* AI analysis results
+
+## Storage
+
+* Firebase Storage
+
+Used for:
+
+* Candidate resumes
+* Uploaded documents
+
+## Authentication
+
+* Firebase Authentication
+* Token based API authorization
+* Role-based access control
+
+## AI Integration
+
+The backend integrates AI capabilities for:
+
+### 1. AI Voice Assistant
+
+Purpose:
+
+* Convert candidate voice responses into structured application data
+* Extract required fields automatically
+* Assist candidates during application completion
+
+### 2. AI Candidate Analysis
+
+Purpose:
+
+* Analyze candidate applications
+* Generate candidate-job match score
+* Provide recruiter recommendations
+
+AI output includes:
+
+* Match score
+* Recommendation
+* Candidate strengths
+* Skill gaps
+* Interview questions
+* Reasoning
+
+---
+
+# 📂 Project Structure
+
+```
+functions/
+
+│
+├── src/
+│
+│   ├── routes/
+│   │   ├── applications.ts
+│   │   ├── positions.ts
+│   │   └── voice.ts
+│   │
+│   ├── services/
+│   │   ├── applicationsService.ts
+│   │   ├── positionsService.ts
+│   │   └── aiService.ts
+│   │
+│   ├── middleware/
+│   │   └── auth.ts
+│   │
+│   ├── firebase.ts
+│   ├── app.ts
+│   └── server.ts
+│
+├── seed/
+│
+├── package.json
+└── tsconfig.json
+```
+
+---
+
+# 🔐 Authentication & Authorization
+
+All protected APIs require a Firebase ID token.
+
+Request example:
+
+```
+Authorization: Bearer <firebase-id-token>
+```
+
+The backend:
+
+1. Verifies Firebase token
+2. Gets user UID
+3. Checks Firestore user role
+4. Allows or rejects request
+
+Roles:
+
+```
+user
+admin
+```
+
+---
+
+# 👤 User Creation Flow
+
+When a new user signs up:
+
+```
+Firebase Authentication
+          |
+          |
+onAuthUserCreated Trigger
+          |
+          |
+Creates users/{uid}
+          |
+          |
+role = user
+```
+
+Admin accounts can be created by updating:
+
+```
+users/{uid}
+
+role: "admin"
+```
+
+in Firestore.
+
+---
+
+# 📌 REST API Documentation
+
+## Positions API
+
+---
+
+## Get All Positions
+
+```
+GET /positions
+```
+
+Returns all available job positions.
+
+Authentication:
+
+Required
+
+Response:
+
+```json
+{
+ "positions":[
+   {
+    "id":"123",
+    "title":"React Developer",
+    "department":"Engineering"
+   }
+ ]
+}
+```
+
+---
+
+## Get Position By ID
+
+```
+GET /positions/:id
+```
+
+Returns a single job position.
+
+---
+
+## Create Position
+
+```
+POST /positions
+```
+
+Admin only.
+
+Creates a new job opening.
+
+Request:
+
+```json
+{
+"title":"Backend Developer",
+"level":"Senior",
+"department":"Engineering",
+"location":"Remote",
+"salaryMin":10,
+"salaryMax":18,
+"description":"Node.js developer role"
+}
+```
+
+---
+
+## Delete Position
+
+```
+DELETE /positions/:id
+```
+
+Admin only.
+
+Removes a job position from Firestore.
+
+---
+
+# Applications API
+
+---
+
+## Submit Application
+
+```
+POST /applications
+```
+
+Candidate submits application.
+
+Content type:
+
+```
+multipart/form-data
+```
+
+Includes:
+
+* Candidate details
+* Position ID
+* Resume file
+
+Flow:
+
+```
+Candidate
+    |
+POST Application
+    |
+Validate Data
+    |
+Upload Resume
+    |
+Save Firestore Document
+```
+
+---
+
+## Get Candidate Applications
+
+```
+GET /applications/me
+```
+
+Returns logged-in user's applications.
+
+---
+
+## Check Existing Application
+
+```
+GET /applications/check/:positionId
+```
+
+Prevents duplicate applications.
+
+---
+
+## Admin Application List
+
+```
+GET /applications
+```
+
+Admin only.
+
+Returns complete hiring pipeline.
+
+---
+
+## Update Application Status
+
+```
+PATCH /applications/:id/status
+```
+
+Admin only.
+
+Example:
+
+```json
+{
+ "status":"Shortlisted"
+}
+```
+
+Available statuses:
+
+```
+Pending
+Under Review
+Shortlisted
+Rejected
+```
+
+---
+
+# 🎙️ Voice Assistant API
+
+## Extract Application Information
+
+```
+POST /voice/extract
+```
+
+Receives:
+
+```json
+{
+ "transcript":"I have 3 years React experience"
+}
+```
+
+AI extracts:
+
+```json
+{
+ "field":"totalExperience",
+ "value":3
+}
+```
+
+The extracted information is automatically used to complete application forms.
+
+---
+
+# 🤖 AI Analysis Flow
+
+Application analysis pipeline:
+
+```
+Candidate Application
+          |
+          |
+Resume + Details
+          |
+          |
+AI Processing
+          |
+          |
+Candidate Insights
+          |
+          |
+Recruiter Dashboard
+```
+
+Generated insights:
+
+* Match percentage
+* Recommendation
+* Strengths
+* Weaknesses
+* Interview questions
+
+---
+
+# 🗄️ Firestore Collections
+
+## Users
+
+```
+users
+
+ uid
+
+ firstName
+ lastName
+ email
+ role
+```
+
+---
+
+## Positions
+
+```
+positions
+
+ positionId
+
+ title
+ department
+ location
+ level
+ salaryMin
+ salaryMax
+ description
+ postedOn
+```
+
+---
+
+## Applications
+
+```
+applications
+
+ applicationId
+
+ userId
+ positionId
+ candidate details
+ resumeUrl
+ status
+ aiMatch
+ appliedOn
+```
+
+---
+
+# ⚙️ Local Development Setup
+
+## Install Dependencies
 
 ```bash
-cd functions
+npm install
+```
+
+---
+
+## Environment Variables
+
+Create:
+
+```
+.env
+```
+
+Example:
+
+```
+PORT=8080
+FIREBASE_PROJECT_ID=your-project-id
+```
+
+---
+
+## Build TypeScript
+
+```bash
 npm run build
-firebase emulators:start --only functions,firestore,storage,auth
 ```
 
-The API will be available at the URL the emulator prints, typically:
-```
-http://127.0.0.1:5001/YOUR_FIREBASE_PROJECT_ID/us-central1/api
-```
+---
 
-## Run the tests
+## Start Backend
 
 ```bash
-cd functions
+npm start
+```
+
+Server:
+
+```
+http://localhost:8080
+```
+
+---
+
+# 🧪 Testing
+
+Run:
+
+```bash
 npm test
 ```
 
-26 unit tests cover:
-- **Input validation** (`src/__tests__/validation.test.ts`) — every required field, invalid phone numbers, negative experience/CTC, bad graduation years, resume file-type checks, status-transition checks.
-- **Firestore write logic & duplicate prevention** (`src/__tests__/applicationsService.test.ts`) — `createApplication` writes a new doc, throws on a missing position, throws on a duplicate application for the same user+position; `uploadResume` saves the buffer and returns a token-bearing download URL.
-- **Auth / role-based route guards** (`src/__tests__/auth.test.ts`) — rejects missing/invalid tokens, attaches the correct role from Firestore, defaults to `"user"` when no role doc exists, and blocks non-admins from admin-only routes.
+Tests cover:
 
-All Firebase Admin SDK calls are mocked in tests, so `npm test` never touches a real Firebase project.
+* Authentication validation
+* Role permissions
+* Application validation
+* Duplicate application prevention
+* Firestore operations
+* Resume upload handling
 
-## Deploy
+---
 
-```bash
-cd functions
-npm run build
-firebase deploy --only functions,firestore:rules,storage:rules
+# 🚀 Deployment
+
+
+## Render Deployment
+
+Build Command:
+
+```
+npm install && npm run build
 ```
 
-Then deploy the frontend (from the project root, after `npm run build` in the React app):
-```bash
-firebase deploy --only hosting
+Start Command:
+
+```
+npm start
 ```
 
-## Connecting the React frontend to this backend
+Environment variables:
 
-The frontend currently talks to a mock data layer (`src/data/store.ts` and `src/context/AuthContext.tsx` in the root project) so it can be tested without any backend. To point it at this real API instead:
+```
+PORT=8080
+FIREBASE_PROJECT_ID=<project-id>
+```
 
-1. Add the Firebase client SDK to the frontend and initialize it with your project's config.
-2. In `AuthContext.tsx`, replace the mock login/signup functions with `signInWithEmailAndPassword` / `createUserWithEmailAndPassword` / `signInWithPopup`, and read the user's role from `users/{uid}` (matching what `onAuthUserCreated` writes here).
-3. In `store.ts`, replace each function with a `fetch()` call to this API's endpoints (e.g. `fetch('/api/positions', { headers: { Authorization: `Bearer ${idToken}` } })`), and use `FormData` for the `POST /applications` call to include the resume file.
+---
 
-No other frontend component needs to change — they all go through those two files.
+# 🔒 Security Features
+
+Implemented:
+
+✅ Firebase token verification
+✅ Admin-only APIs
+✅ Firestore security rules
+✅ Protected resume storage
+✅ Input validation
+✅ Duplicate application prevention
+✅ Secure API communication
+

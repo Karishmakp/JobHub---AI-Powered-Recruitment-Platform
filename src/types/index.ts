@@ -50,14 +50,21 @@ export interface Application {
   resumeFileName: string
   status: ApplicationStatus
   appliedOn: string // ISO date
-  aiMatch?: AiMatch
+  aiMatch?: AiMatch | null
 }
 
+export type AiRecommendation = 'shortlist' | 'interview' | 'hold' | 'reject'
+
 export interface AiMatch {
-  score?: number
-  summary?: string
-  strengths?: string[]
-  gaps?: string[]
+  score: number
+  recommendation: AiRecommendation
+  summary: string
+  strengths: string[]
+  gaps: string[]
+  interviewQuestions: string[]
+  reasoning: string[]
+  analyzedAt: string
+  model: string
 }
 
 export type VoiceApplicationField =

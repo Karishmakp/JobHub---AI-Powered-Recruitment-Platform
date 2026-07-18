@@ -1,6 +1,7 @@
 import { getDb } from '../firebaseAdmin'
-import { ApplicationDoc, ApplicationInput, ApplicationStatus } from '../types'
+import { AiMatch, ApplicationDoc, ApplicationInput, ApplicationStatus } from '../types'
 import { getPosition } from './positionsService'
+import { generateAiMatch } from './aiService'
 
 const APPLICATIONS_COLLECTION = 'applications'
 
@@ -74,6 +75,14 @@ export async function createApplication(
   const alreadyApplied = await hasAppliedToPosition(userId, input.positionId)
   if (alreadyApplied) throw new DuplicateApplicationError()
 
+  let aiMatch: AiMatch | null = null
+  try {
+    aiMatch = await generateAiMatch(position, input)
+  } catch (error) {
+    // Defensive guard: AI scoring is advisory and must never block application creation.
+    console.error('AI match generation unexpectedly failed', error)
+  }
+
   const docRef = db.collection(APPLICATIONS_COLLECTION).doc()
   const newApplication: ApplicationDoc = {
     id: docRef.id,
@@ -86,6 +95,7 @@ export async function createApplication(
     resumeFileName: resume.fileName,
     status: 'Pending',
     appliedOn: new Date().toISOString().slice(0, 10),
+    aiMatch,
   }
 
   await docRef.set(newApplication)
@@ -95,4 +105,17 @@ export async function createApplication(
 export async function updateApplicationStatus(id: string, status: ApplicationStatus): Promise<void> {
   const db = getDb()
   await db.collection(APPLICATIONS_COLLECTION).doc(id).update({ status })
+}
+
+export async function reanalyzeApplication(id: string): Promise<ApplicationDoc> {
+  const db = getDb()
+  const doc = await db.collection(APPLICATIONS_COLLECTION).doc(id).get()
+  if (!doc.exists) throw new Error('Application not found.')
+  const application = { id: doc.id, ...(doc.data() as Omit<ApplicationDoc, 'id'>) }
+  const position = await getPosition(application.positionId)
+  if (!position) throw new PositionNotFoundError()
+
+  const aiMatch = await generateAiMatch(position, application)
+  await doc.ref.update({ aiMatch })
+  return { ...application, aiMatch }
 }
