@@ -2,7 +2,7 @@ import { auth, API_BASE_URL } from "../firebase";
 import { Application, ApplicationStatus, Position, VoiceExtractResponse } from "../types";
 
 
-async function authHeaders(): Promise<HeadersInit> {
+async function authHeaders(): Promise<Record<string, string>> {
 
   const currentUser = auth.currentUser;
 
@@ -10,9 +10,7 @@ async function authHeaders(): Promise<HeadersInit> {
     throw new Error("You must be signed in.");
   }
 
-
   const token = await currentUser.getIdToken(true);
-
 
   return {
     Authorization: `Bearer ${token}`,
@@ -41,6 +39,7 @@ async function handleResponse<T>(res: Response): Promise<T> {
 }
 
 
+
 // =====================
 // POSITIONS
 // =====================
@@ -54,7 +53,7 @@ export async function fetchPositions(): Promise<Position[]> {
   const res = await fetch(
     `${API_BASE_URL}/positions`,
     {
-      method:"GET",
+      method: "GET",
       headers
     }
   );
@@ -73,13 +72,13 @@ export async function fetchPositions(): Promise<Position[]> {
 
 
 
+
 export async function fetchPositionById(
-  id:string
-):Promise<Position | undefined>{
+  id: string
+): Promise<Position | undefined> {
 
 
-  const headers =
-    await authHeaders();
+  const headers = await authHeaders();
 
 
   const res =
@@ -91,14 +90,14 @@ export async function fetchPositionById(
     );
 
 
-  if(res.status === 404){
+  if (res.status === 404) {
     return undefined;
   }
 
 
   const data =
     await handleResponse<{
-      position:Position
+      position: Position
     }>(res);
 
 
@@ -109,9 +108,10 @@ export async function fetchPositionById(
 
 
 
+
 export async function createPosition(
-  input: Omit<Position,"id">
-):Promise<Position>{
+  input: Omit<Position, "id">
+): Promise<Position> {
 
 
   const headers =
@@ -123,23 +123,25 @@ export async function createPosition(
     await fetch(
       `${API_BASE_URL}/positions`,
       {
-        method:"POST",
+        method: "POST",
 
-        headers:{
+        headers: {
           ...headers,
-          "Content-Type":"application/json"
+          "Content-Type": "application/json"
         },
 
-        body:JSON.stringify(input)
+        body: JSON.stringify(input)
 
       }
     );
 
 
+
   const data =
     await handleResponse<{
-      position:Position
+      position: Position
     }>(res);
+
 
 
   return data.position;
@@ -147,14 +149,16 @@ export async function createPosition(
 }
 
 
+
 // =====================
 // APPLICATIONS
 // =====================
 
 
+
 export async function fetchApplicationsByUser(
-  _userId:string
-):Promise<Application[]>{
+  _userId: string
+): Promise<Application[]> {
 
 
   const headers = await authHeaders();
@@ -170,7 +174,7 @@ export async function fetchApplicationsByUser(
 
   const data =
     await handleResponse<{
-      applications?:Application[]
+      applications?: Application[]
     }>(res);
 
 
@@ -184,9 +188,8 @@ export async function fetchApplicationsByUser(
 
 
 
-
 export async function fetchAllApplications()
-:Promise<Application[]>{
+: Promise<Application[]> {
 
 
   const headers = await authHeaders();
@@ -203,7 +206,7 @@ export async function fetchAllApplications()
 
   const data =
     await handleResponse<{
-      applications?:Application[]
+      applications?: Application[]
     }>(res);
 
 
@@ -219,9 +222,9 @@ export async function fetchAllApplications()
 
 
 export async function hasAppliedToPosition(
-  _userId:string,
-  positionId:string
-):Promise<boolean>{
+  _userId: string,
+  positionId: string
+): Promise<boolean> {
 
 
   const headers =
@@ -241,7 +244,7 @@ export async function hasAppliedToPosition(
 
   const data =
     await handleResponse<{
-      applied?:boolean
+      applied?: boolean
     }>(res);
 
 
@@ -255,39 +258,41 @@ export async function hasAppliedToPosition(
 
 
 
-
 // =====================
 // SUBMIT APPLICATION
 // =====================
 
 
+
 export interface ApplicationFormInput {
 
-  firstName:string;
-  lastName:string;
-  phone:string;
-  positionId:string;
-  totalExperience:number;
-  relevantExperience:number;
-  currentCTC:number;
-  expectedCTC:number;
-  noticePeriod:string;
-  currentLocation:string;
-  relocate:boolean;
-  highestDegree:string;
-  stream:string;
-  graduationYear:number;
-  aboutYourself:string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  positionId: string;
+  totalExperience: number;
+  relevantExperience: number;
+  currentCTC: number;
+  expectedCTC: number;
+  noticePeriod: string;
+  currentLocation: string;
+  relocate: boolean;
+  highestDegree: string;
+  stream: string;
+  graduationYear: number;
+  aboutYourself: string;
 
 }
 
 
 
 
+
+
 export async function submitApplication(
-  input:ApplicationFormInput,
-  resumeFile:File
-):Promise<Application>{
+  input: ApplicationFormInput,
+  resumeFile: File
+): Promise<Application> {
 
 
   const headers =
@@ -301,14 +306,15 @@ export async function submitApplication(
 
 
   Object.entries(input)
-  .forEach(([key,value])=>{
+    .forEach(([key, value]) => {
 
-    formData.append(
-      key,
-      String(value)
-    );
+      formData.append(
+        key,
+        String(value)
+      );
 
-  });
+    });
+
 
 
 
@@ -319,25 +325,27 @@ export async function submitApplication(
 
 
 
- const res =
-  await fetch(
-    `${API_BASE_URL}/applications`,
-    {
-      method: "POST",
 
-      headers: {
-        Authorization: (await authHeaders()).Authorization,
-        Accept: "application/json",
-      },
+  const res =
+    await fetch(
+      `${API_BASE_URL}/applications`,
+      {
+        method: "POST",
 
-      body: formData,
-    }
-  );
+        headers: {
+          Authorization: headers.Authorization,
+          Accept: "application/json",
+        },
+
+        body: formData,
+      }
+    );
+
 
 
   const data =
     await handleResponse<{
-      application:Application
+      application: Application
     }>(res);
 
 
@@ -353,67 +361,131 @@ export async function submitApplication(
 
 
 export async function updateApplicationStatus(
- id:string,
- status:ApplicationStatus
-):Promise<void>{
+  id: string,
+  status: ApplicationStatus
+): Promise<void> {
 
 
 
- const headers =
- await authHeaders();
+  const headers =
+    await authHeaders();
 
 
 
- const res =
- await fetch(
-  `${API_BASE_URL}/applications/${id}/status`,
-  {
-    method:"PATCH",
 
-    headers:{
-      ...headers,
-      "Content-Type":"application/json"
-    },
+  const res =
+    await fetch(
+      `${API_BASE_URL}/applications/${id}/status`,
+      {
+        method: "PATCH",
 
-
-    body:JSON.stringify({
-      status
-    })
-
-  }
- );
+        headers: {
+          ...headers,
+          "Content-Type": "application/json"
+        },
 
 
+        body: JSON.stringify({
+          status
+        })
 
- await handleResponse(res);
+      }
+    );
+
+
+
+  await handleResponse(res);
 
 }
 
-export async function analyzeApplication(id: string): Promise<Application> {
-  const headers = await authHeaders()
-  const res = await fetch(`${API_BASE_URL}/applications/${id}/analyze`, {
-    method: 'POST',
-    headers: { ...headers, 'Content-Type': 'application/json' },
-  })
-  const data = await handleResponse<{ application: Application }>(res)
-  return data.application
+
+
+
+
+
+
+export async function analyzeApplication(
+  id: string
+): Promise<Application> {
+
+
+  const headers =
+    await authHeaders();
+
+
+
+  const res =
+    await fetch(
+      `${API_BASE_URL}/applications/${id}/analyze`,
+      {
+        method: "POST",
+
+        headers: {
+          ...headers,
+          "Content-Type": "application/json"
+        },
+      }
+    );
+
+
+
+  const data =
+    await handleResponse<{
+      application: Application
+    }>(res);
+
+
+
+  return data.application;
+
 }
+
+
+
+
+
 
 // =====================
 // VOICE APPLICATION ASSISTANT
 // =====================
+
+
 
 export async function voiceExtractField(
   transcript: string,
   formState: Record<string, unknown>,
   positions: Position[],
 ): Promise<VoiceExtractResponse> {
-  const headers = await authHeaders()
-  const res = await fetch(`${API_BASE_URL}/voice/extract`, {
-    method: 'POST',
-    headers: { ...headers, 'Content-Type': 'application/json' },
-    // Positions are included for future-compatible clients; the server always obtains the authoritative list.
-    body: JSON.stringify({ transcript, formState, positions }),
-  })
-  return handleResponse<VoiceExtractResponse>(res)
+
+
+  const headers =
+    await authHeaders();
+
+
+
+  const res =
+    await fetch(
+      `${API_BASE_URL}/voice/extract`,
+      {
+        method: "POST",
+
+        headers: {
+          ...headers,
+          "Content-Type": "application/json"
+        },
+
+
+        body: JSON.stringify({
+          transcript,
+          formState,
+          positions
+        }),
+
+      }
+    );
+
+
+
+  return handleResponse<VoiceExtractResponse>(res);
+
 }
