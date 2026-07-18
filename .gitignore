@@ -3,6 +3,7 @@ dist/
 .firebase/
 *.log
 .env
+
 .DS_Store
 functions/lib/
 functions/node_modules/
